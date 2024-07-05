@@ -1,0 +1,52 @@
+version: "3"
+
+tasks:
+  tools:
+    deps:
+      - wordlist
+  wordlist:
+    sources:
+      - tools/wordlist/main.go
+      - tools/wordlist/data/*.txt
+    generates:
+      - bin/wordlist
+    cmds:
+      - mkdir -p bin
+      - go build -o bin/wordlist ./tools/wordlist
+  data:
+    deps:
+      - wordlist
+    generates:
+      - data/words.txt
+    cmd: |
+      bin/wordlist enable | sort > data/words.txt
+  quartiles:
+    desc: Builds the quartiles solver
+    sources:
+      - go.*
+      - "**/*.go"
+      - data/words.txt
+      - exclude: tools/*
+    generates:
+      - quartiles
+    deps:
+      - data
+    cmd: go build -o quartiles cmd/main.go
+  default:
+    deps:
+      - quartiles
+  run:
+    desc: Runs the quartiles solver
+    deps:
+      - quartiles
+    interactive: true
+    cmd: ./quartiles
+  clean:
+    ignore_error: true
+    cmds:
+      - rm quartiles
+      - rm main
+      - rm bin/*
+      - rm data/words.txt
+
+
