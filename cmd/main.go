@@ -15,7 +15,7 @@ func main() {
 		panic(err)
 	}
 	matches := ui.Tiles.FindAllIn(data.Words)
-	sort.Strings(matches)
+	sort.Sort(matches)
 
 	for _, match := range matches {
 		fmt.Println(match)

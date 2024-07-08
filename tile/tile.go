@@ -12,6 +12,21 @@ type Tile string
 
 type Tiles []Tile
 
+type Match struct {
+	Word  string
+	Tiles string
+}
+
+func (m Match) String() string {
+	return fmt.Sprintf("%s %s", m.Word, m.Tiles)
+}
+
+type MatchSlice []Match
+
+func (ms MatchSlice) Len() int           { return len(ms) }
+func (ms MatchSlice) Less(i, j int) bool { return ms[i].Word < ms[j].Word }
+func (ms MatchSlice) Swap(i, j int)      { ms[i], ms[j] = ms[j], ms[i] }
+
 func (ts Tiles) FindIn(words []string) []string {
 	prefix := ts.String()
 	start, found := sort.Find(len(words), func(i int) int {
@@ -38,11 +53,11 @@ func (ts Tiles) FindIn(words []string) []string {
 
 var next = errors.New(`next`)
 
-func (ts Tiles) eachPermutation(prefix int, words []string) []string {
+func (ts Tiles) eachPermutation(prefix int, words []string) MatchSlice {
 	if prefix >= len(ts) {
 		return nil
 	}
-	var found []string
+	var found []Match
 
 	tss := ts[prefix:]
 	for i := range tss {
@@ -53,11 +68,11 @@ func (ts Tiles) eachPermutation(prefix int, words []string) []string {
 			// noop
 		case 1:
 			if matches[0] == ts[:prefix+1].String() {
-				found = append(found, matches[0])
+				found = append(found, Match{Word: matches[0], Tiles: ts[:prefix+1].PipedString()})
 			}
 		default:
 			if matches[0] == ts[:prefix+1].String() {
-				found = append(found, matches[0])
+				found = append(found, Match{Word: matches[0], Tiles: ts[:prefix+1].PipedString()})
 			}
 			found = append(found, ts.eachPermutation(prefix+1, matches)...)
 		}
@@ -66,13 +81,24 @@ func (ts Tiles) eachPermutation(prefix int, words []string) []string {
 	return found
 }
 
-func (ts Tiles) FindAllIn(words []string) []string {
+func (ts Tiles) FindAllIn(words []string) MatchSlice {
 	return ts.eachPermutation(0, words)
 }
 
 func (ts Tiles) String() string {
 	buff := new(bytes.Buffer)
 	for _, t := range ts {
+		fmt.Fprint(buff, t)
+	}
+	return buff.String()
+}
+
+func (ts Tiles) PipedString() string {
+	buff := new(bytes.Buffer)
+	for i, t := range ts {
+		if i > 0 {
+			buff.WriteRune('|')
+		}
 		fmt.Fprint(buff, t)
 	}
 	return buff.String()
