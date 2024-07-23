@@ -13,8 +13,8 @@ type Tile string
 type Tiles []Tile
 
 type Match struct {
-	Word  string
-	Tiles string
+	Word  string `json:"word"`
+	Tiles string `json:"tiles"`
 }
 
 func (m Match) String() string {

@@ -16,6 +16,8 @@ tasks:
   data:
     deps:
       - wordlist
+    sources:
+      - bin/wordlist
     generates:
       - data/words.txt
     cmd: |
@@ -26,6 +28,7 @@ tasks:
       - go.*
       - "**/*.go"
       - data/words.txt
+      - web/index.html
       - exclude: tools/*
     generates:
       - quartiles
@@ -41,6 +44,16 @@ tasks:
       - quartiles
     interactive: true
     cmd: ./quartiles
+  serve:
+    desc: Serves the quartiles solver
+    deps:
+      - quartiles
+    cmd: ./quartiles serve --debug
+  serve_one:
+    desc: Serves the quartiles solver
+    deps:
+      - quartiles
+    cmd: ./quartiles serve --debug --one
   clean:
     ignore_error: true
     cmds:
