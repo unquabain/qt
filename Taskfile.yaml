@@ -1,5 +1,10 @@
 version: "3"
 
+vars:
+  REGISTRY: unquabain
+  REPOSITORY: quartiles
+  LATEST: "{{.REGISTRY}}/{{.REPOSITORY}}:latest"
+ 
 tasks:
   tools:
     deps:
@@ -22,7 +27,44 @@ tasks:
       - data/words.txt
     cmd: |
       bin/wordlist enable | sort > data/words.txt
+  image:
+    vars:
+      TAGS:
+        - latest
+        - "{{.HASH}}"
+      HASH:
+        sh: git ls-files -s | git hash-object --stdin
+      IMAGE: "{{.REGISTRY}}/{{.REPOSITORY}}:{{.HASH}}"
+    desc: Builds the Docker image
+    status:
+      - "docker image ls {{.REGISTRY}}/{{.REPOSITORY}} | grep -q {{.HASH}}"
+    cmd: docker build --platform linux/amd64 -t {{.IMAGE}} -t {{.LATEST}} .
+  image_clean:
+    desc: Deletes all docker images for this repo
+    cmd: |
+      for tag in $( docker image ls {{.REGISTRY}}/{{.REPOSITORY}} | awk '$1 ~ /{{.REGISTRY}}\/{{.REPOSITORY}}/ {print $2}' ); do
+        docker image rm {{.REGISTRY}}/{{.REPOSITORY}}:$tag
+      done
+
+  push:
+    desc: Pushes the Docker image
+    deps:
+      - image
+    vars:
+      HASH:
+        sh: git ls-files -s | git hash-object --stdin
+      TAGS:
+        - latest
+        - "{{.HASH}}"
+    cmd: 
+      for:
+        var: TAGS
+      cmd: docker push {{.REGISTRY}}/{{.REPOSITORY}}:{{.ITEM}}
+
   quartiles:
+    env:
+      GO111MODULE: on
+      CGO_ENABLED: 0
     desc: Builds the quartiles solver
     sources:
       - go.*
@@ -44,6 +86,11 @@ tasks:
       - quartiles
     interactive: true
     cmd: ./quartiles
+  serve_image:
+    desc: Serves the quartiles solver
+    deps:
+      - image
+    cmd: docker run --rm -p 9099:9099 {{.LATEST}}
   serve:
     desc: Serves the quartiles solver
     deps:
