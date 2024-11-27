@@ -1,6 +1,7 @@
 <!DOCTYPE html !>
 <html lang="en">
   <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta charset="utf-8"/>
     <title>Ben's Dumb Quartiles Solver</title>
 <style>
@@ -19,7 +20,6 @@ form table {
 }
 .tile {
   display: inline-block;
-  width: 3em;
   height: 2em;
   border-radius: 0.5em;
   text-align: center;
@@ -44,20 +44,66 @@ button:hover {
 button:active {
   background-color: #88F;
 }
-#content {
-  margin: 0 auto;
-  width: 400px;
-  text-align: center;
+textarea {
+  border-radius: 0.5em;
+  text-align: left;
+  border: 2px solid #CCF;
+  margin: 0 0.1em;
+  line-height: 2;
+  background-color: #EEF;
+}
+#matches .tile {
+  width: 3em;
+}
+@media screen and (min-width: 600px) {
+  #content {
+    margin: 0 auto;
+    width: 400px;
+    text-align: center;
+  }
+  form .tile {
+    width: 3em;
+  }
+}
+@media screen and (max-width: 599px) {
+  #content {
+    margin: 0 auto;
+    width: 100%;
+    text-align: center;
+  }
+  form .tile {
+    width: calc(100% - 0.2em);
+  }
+  caption, a {
+    display: block;
+  }
+  textarea {
+    width: calc(100% - 0.2em);
+  }
 }
 .error {
   color: #F00;
+}
+#lines form#tileform {
+  display: block;
+}
+#lines:target form#tileform {
+  display: none;
+}
+#lines form#lineform {
+  display: none;
+}
+#lines:target form#lineform {
+  display: block;
 }
 </style>
   </head>
   <body><div id="content">
     <h1>Ben's Dumb Quartiles Solver</h1>
-    {{ if .Error }}<h2 class="error">{{ .Error }}</h2>{{ end }}
-    <form action="/" method="POST">
+    {{ if .Error }}<h2 class="error">{{ .Error }}</h2>
+    {{- else }}
+    <div id="lines">
+    <form action="/" method="POST" id="tileform">
       <table>
         <caption>Enter Your Tiles</caption>
         <tbody>
@@ -70,8 +116,17 @@ button:active {
           {{ end }}
         </tbody>
       </table>
+      <a href="#lines">Enter As Lines</a>
       <button type="submit">Solve</button>
     </form>
+    <form action="/#lines" method="POST" id="lineform">
+      <caption>Enter Your Tiles</caption>
+      <textarea name="lines" rows="5" cols="40">{{ .Lines }}</textarea>
+      <a href="#tiles">Enter As Tiles</a>
+      <button type="submit">Solve</button>
+    </form>
+    </div>
+    
     <div id="matches">
       {{ if .Matches }}
       <table><thead><tr><th>Word</th><th>Tiles</th></tr></thead><tbody>
@@ -82,6 +137,7 @@ button:active {
       {{ else }}
       {{ end }}
     </div>
+    {{ end }}
     </div>
   </body>
 </html>

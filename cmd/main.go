@@ -26,6 +26,7 @@ type Options struct {
 	Subcommand
 	Addr     string
 	ServeOne bool
+	Live     bool
 }
 
 func GetOptions() *Options {
@@ -33,6 +34,7 @@ func GetOptions() *Options {
 	pflag.BoolVarP(&o.Debug, `debug`, `g`, false, `turns on extra verbose logging`)
 	pflag.StringVarP(&o.Addr, `address`, `a`, `0.0.0.0:9099`, `if the webserver is started, the address to serve on`)
 	pflag.BoolVarP(&o.ServeOne, `one`, `1`, false, `if the webserver is started, serve one request then exit; use for Launch Agents`)
+	pflag.BoolVarP(&o.Live, `live`, `l`, false, `serve from the file system instead of the embedded data`)
 
 	pflag.Parse()
 
@@ -83,6 +85,7 @@ func (o *Options) runUI() error {
 func (o *Options) runWebServer() error {
 	s := &web.Server{
 		ServeOne: o.ServeOne,
+		Live:     o.Live,
 	}
 	return s.Run(o.Addr)
 }
